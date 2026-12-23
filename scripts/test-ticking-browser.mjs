@@ -80,6 +80,13 @@ try {
   assert.equal(await panel.evaluate(() => notes.length), 0, 'two visible timers should sound only once');
   await page.close();
   await panel.waitForFunction(() => notes.length > 0, null, { timeout: 3000 });
+  await panel.click('#btn-start-stop');
+  await panel.locator('#timer:not(.is-running)').waitFor();
+  await panel.evaluate(() => { notes.length = 0; });
+  await panel.waitForTimeout(1200);
+  assert.equal(await panel.evaluate(() => notes.length), 0, 'no ticks after STOP while SOUND remains enabled');
+  await panel.click('#btn-start-stop');
+  await panel.locator('#timer.is-running').waitFor();
   await panel.click('#btn-settings');
   await panel.uncheck('#set-sound');
   await panel.locator('#set-tickSound:disabled').waitFor({ state: 'attached' });

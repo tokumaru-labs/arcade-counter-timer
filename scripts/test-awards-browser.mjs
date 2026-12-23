@@ -44,17 +44,22 @@ try {
     await open();
     assert.equal(await page.locator('.pip.lit').count(), 9);
     assert.equal(await page.locator('#award-toast').isVisible(), false);
-    // Capture at animationstart so even a short hit is observed under load.
+    // Sample actual browser animations when the trigger changes. A trip
+    // through the test runner can outlast a short hit under load.
     await page.evaluate(() => {
       window.observedAnimations = [[], []];
       ['timer-art', 'count-art'].forEach((id, i) => {
-        document.getElementById(id).addEventListener('animationstart', event => {
-          window.observedAnimations[i].push(event.animationName);
-          for (const animation of event.target.getAnimations()) {
+        const layer = document.getElementById(id);
+        const observer = new MutationObserver(() => {
+          if (!layer.classList.contains('playing')) return;
+          for (const animation of layer.getAnimations({ subtree: true })) {
+            window.observedAnimations[i].push(animation.animationName);
             animation.pause();
             animation.currentTime = 170;
           }
+          observer.disconnect();
         });
+        observer.observe(layer, { attributes: true, attributeFilter: ['class'] });
       });
     });
     await page.keyboard.press('Enter');
