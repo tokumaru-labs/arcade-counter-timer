@@ -26,6 +26,7 @@ export function defaultState() {
     settings: {
       clock: true,
       sound: true,
+      tickSound: false,
       flyText: true,
       themeEffects: true,
       chainEffect: true,
@@ -114,6 +115,7 @@ export function mergeState(stored) {
     settings: {
       clock: bool(settings.clock, base.settings.clock),
       sound: bool(settings.sound, base.settings.sound),
+      tickSound: bool(settings.tickSound, base.settings.tickSound),
       flyText: bool(settings.flyText, base.settings.flyText),
       // Keep the old quiet mode quiet during the upgrade.
       themeEffects: bool(settings.themeEffects, settings.flyText !== false || settings.chainEffect !== false),

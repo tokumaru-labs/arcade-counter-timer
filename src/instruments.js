@@ -37,11 +37,12 @@ const arcade = {
   timer: strip(`${skyline}
     <g transform="translate(46 17)"><g class="ship" shape-rendering="crispEdges">
     <path fill="#55f9ff" d="M-12 1h3v-4h5v-4h5v4h6v3h6v5h-25Z"/><path fill="#fff890" d="M-8 5v3h-4V5M8 5h4v3H8"/>
-    <path fill="#ff63e2" d="M-3-3h5v4h-5ZM-13-1h-10v2h10zm0 4h-16v2h16Z"/></g></g>`),
+    <path fill="#ff63e2" d="M-3-3h5v4h-5ZM-13-1h-10v2h10zm0 4h-16v2h16Z"/></g></g>
+    <path class="pulse-shot" d="M62 19h11" stroke="#fff977" stroke-width="3" opacity="0"/>`),
   count: strip(`<g opacity=".65">${skyline}</g>
     <g transform="translate(120 26)"><g class="coin"><path fill="#ff9133" d="M-5-9H5v3h3V6H5v3H-5V6H-8V-6h3Z"/>
     <path d="M-4-7h8v2h2V5H4v2h-8V5h-2V-5h2Z" fill="#fff678"/><path d="M-1-5H2V5H-1Z" fill="#eb8036"/></g></g>`),
-  pip: '<path fill="currentColor" shape-rendering="crispEdges" d="M-6-6h4v2h4v-2h4v2H4v2h3v7H4v-3H2v3h-4V2h-2v3h-3v-7h3v-2h-2ZM-4-1v2h2v-2ZM2-1v2h2v-2Z" fill-rule="evenodd"/>'
+  pip: '<path shape-rendering="crispEdges" fill="currentColor" fill-rule="evenodd" d="M-3-7H3V-5H5V5H3V7H-3V5H-5V-5H-3ZM-1-4V4H1V-4Z"/><path d="M-3-4v6" stroke="#fff" opacity=".44"/>'
 };
 
 const editorial = {
@@ -92,8 +93,20 @@ const faces = { 'space-age': space, arcade, editorial, steampunk: steam, 'art-de
 
 export function createInstruments(timer, counter) {
   let theme, level;
+  let beatEnd;
+  function quiet() {
+    clearTimeout(beatEnd);
+    timer.classList.remove('ticking');
+  }
+  function tick() {
+    quiet();
+    void timer.offsetWidth;
+    timer.classList.add('ticking');
+    beatEnd = setTimeout(quiet, 460);
+  }
   const cleanup = new Map();
   function reset(node) {
+    if (node === timer) quiet();
     clearTimeout(cleanup.get(node));
     cleanup.delete(node);
     node.classList.remove('playing');
@@ -125,7 +138,7 @@ export function createInstruments(timer, counter) {
     cleanup.set(node, setTimeout(() => reset(node), node === timer ? 850 : 560));
   }
   return {
-    render, launch: () => play(timer), hit: () => play(counter),
+    render, tick, launch: () => play(timer), hit: () => play(counter),
     stop: () => reset(timer), undo: () => reset(counter),
     clear: () => { reset(timer); reset(counter); }
   };

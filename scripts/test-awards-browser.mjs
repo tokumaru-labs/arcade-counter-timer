@@ -44,15 +44,24 @@ try {
     await open();
     assert.equal(await page.locator('.pip.lit').count(), 9);
     assert.equal(await page.locator('#award-toast').isVisible(), false);
+    // Capture at animationstart so even a short hit is observed under load.
+    await page.evaluate(() => {
+      window.observedAnimations = [[], []];
+      ['timer-art', 'count-art'].forEach((id, i) => {
+        document.getElementById(id).addEventListener('animationstart', event => {
+          window.observedAnimations[i].push(event.animationName);
+          for (const animation of event.target.getAnimations()) {
+            animation.pause();
+            animation.currentTime = 170;
+          }
+        });
+      });
+    });
     await page.keyboard.press('Enter');
     await page.keyboard.press('Space');
     await checkCount(10);
-    const animations = await page.evaluate(() => ['timer-art', 'count-art'].map(id =>
-      document.getElementById(id).getAnimations({ subtree: true }).map(a => {
-        a.pause(); a.currentTime = 170;
-        return a.animationName;
-      })));
-    for (const [i, name] of expected.entries()) assert.ok(animations[i].includes(name), theme + ': ' + name);
+    await page.waitForFunction(names => names.every((name, i) =>
+      window.observedAnimations[i].includes(name)), expected);
     await page.locator('#award-toast').waitFor();
     assert.equal(await page.locator('.pip.lit').count(), 10);
     assert.match(await page.locator('#award-toast').innerText(), /火花/);

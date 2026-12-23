@@ -100,6 +100,10 @@ Ten lamps track the current chain. The tenth stays lit until the next count.
 THEME EFFECTS controls the new animations and medal notices. SOUND controls audio.
 Reduced motion keeps the meter and medal progress visible without the new animations.
 
+While TIME is running, its seconds and artwork move together on each elapsed second.
+Enable TICKING SOUND (off by default) for a quiet alternating tick. It requires
+SOUND and a visible main view. The NOW clock is independent.
+
 Open the trophy in the header to wear an earned medal or compare your top three
 days by COUNT or TIME on this device. More recent days win ties. Earn medals at
 10 / 100 / 1,000 counts, 5 / 60 / 600 minutes, and 3 / 7 / 30 active days.

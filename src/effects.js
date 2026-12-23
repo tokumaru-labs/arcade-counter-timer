@@ -8,7 +8,7 @@ const reducedMotion = () =>
 
 let ctx = null;
 
-/** Lazily create the AudioContext — only ever called from a user gesture. */
+/** Lazily create the AudioContext and allow user gestures to resume audio. */
 function audio() {
   if (!ctx) {
     const Ctor = window.AudioContext || window.webkitAudioContext;
@@ -19,7 +19,7 @@ function audio() {
   return ctx;
 }
 
-function blip(ac, { freq, start, duration, peak, type = 'square', sweepTo = null }) {
+function blip(ac, { freq, start, duration, peak, type = 'square', sweepTo = null, attack = .008 }) {
   const osc = ac.createOscillator();
   const gain = ac.createGain();
   osc.type = type;
@@ -28,7 +28,7 @@ function blip(ac, { freq, start, duration, peak, type = 'square', sweepTo = null
     osc.frequency.exponentialRampToValueAtTime(Math.max(30, sweepTo), start + duration);
   }
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(peak, start + 0.008);
+  gain.gain.exponentialRampToValueAtTime(peak, start + attack);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
   osc.connect(gain).connect(ac.destination);
   osc.start(start);
@@ -46,7 +46,40 @@ const voices = {
   nixie: ['sawtooth', [165, 330, 660], 450, 240, .057]
 };
 
+// Hold one audio turn across visible extension views. Losing a view releases
+// its Web Lock automatically. A second view can take over on the next beat.
+let releaseTick, pendingTick;
+function clockClick(ac, theme, second) {
+  const [wave, notes] = voices[theme];
+  const freq = (second % 2 ? 1 : .76) * (900 + notes[0] * 1.8);
+  blip(ac, {
+    freq, type: wave, start: ac.currentTime, duration: .038, attack: .001,
+    peak: wave === 'square' || wave === 'sawtooth' ? .018 : .04, sweepTo: freq * .56
+  });
+}
+
 export const sounds = {
+  tick(theme, second) {
+    const ac = ctx || audio();
+    if (ac?.state !== 'running') { sounds.silenceTick(); return; }
+    if (releaseTick || !navigator.locks) {
+      clockClick(ac, theme, second);
+      return;
+    }
+    const started = performance.now();
+    const request = Symbol();
+    pendingTick = request;
+    navigator.locks.request('arcade-timer-tick', { ifAvailable: true }, lock => {
+      if (pendingTick !== request || !lock || document.hidden || performance.now() - started > 120) return;
+      clockClick(ac, theme, second);
+      return new Promise(resolve => { releaseTick = resolve; });
+    }).catch(() => {}); // Audio is optional where browser policy blocks locks.
+  },
+  silenceTick() {
+    pendingTick = null;
+    releaseTick?.();
+    releaseTick = null;
+  },
   /** Short, dry click. Pitch creeps up slightly with the streak. */
   count(streak = 1, theme = 'arcade') {
     const ac = audio();

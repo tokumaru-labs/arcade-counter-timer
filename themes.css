@@ -611,3 +611,45 @@ body[data-material="true"] .view--awards { padding-bottom: 38px; }
 @media (max-width: 479px) {
   body[data-material="true"] .award-header { padding-inline: 6px; }
 }
+
+/* TIME: a brief escapement on each observed second. No free-running loop. */
+.time-seconds { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  #timer-art.ticking ~ #timer-value .time-seconds { animation: seconds-step .21s ease-out; }
+  [data-theme="editorial"] #timer-art.ticking ~ #timer-value .time-seconds { animation: seconds-ink .26s ease-out; }
+  [data-theme="nixie"] #timer-art.ticking ~ #timer-value .instrument-digit:last-child {
+    animation: seconds-glow .23s ease-out;
+  }
+  #timer-art.ticking:not(.playing) .rocket { animation: rocket-beat .35s ease-out; }
+  #timer-art.ticking:not(.playing) .pulse-shot { animation: laser-beat .38s steps(15); }
+  #timer-art.ticking:not(.playing) .nib { animation: pen-beat .26s ease-out; }
+  #timer-art.ticking:not(.playing) .needle { animation: needle-beat .32s ease-out; }
+  #timer-art.ticking:not(.playing) .fan { animation: fan-beat .4s ease-out; }
+  #timer-art.ticking:not(.playing) .wave { animation: voltage-beat .34s ease-out; }
+}
+@keyframes seconds-step {
+  from { transform: translateY(-.05em); filter: brightness(1.26); }
+  45% { transform: translateY(.018em); }
+}
+@keyframes seconds-ink { from { color: #ba2925; transform: translateY(-.05em); } }
+@keyframes seconds-glow { from { filter: brightness(1.45) drop-shadow(0 0 3px #ff841c); } }
+@keyframes rocket-beat {
+  25% { transform: translate(5px,-1px); filter: drop-shadow(-4px 0 3px #ffb644); }
+}
+@keyframes laser-beat {
+  0% { opacity: 1; transform: translateX(0); }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(147px); }
+}
+@keyframes pen-beat { from { transform: translate(148px,32px) rotate(-16deg); } }
+@keyframes needle-beat {
+  24% { transform: rotate(142deg); }
+  63% { transform: rotate(108deg); }
+}
+@keyframes fan-beat {
+  25% { transform: scale(1.09); filter: drop-shadow(0 0 3px #ffda78); }
+}
+@keyframes voltage-beat {
+  from { stroke-dasharray: 18 100; stroke-dashoffset: 18; }
+  to { stroke-dasharray: 18 100; stroke-dashoffset: -100; }
+}

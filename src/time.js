@@ -156,6 +156,18 @@ export function elapsedMs(timer, now = Date.now()) {
   return base + clampMs(now - timer.runStartedAt);
 }
 
+/** Drive TIME from its own elapsed seconds, independent of the NOW clock.
+ * Initial display, resume and delayed samples resync without a catch-up beat.
+ */
+export function timerFrame(timer, now, previous, visible) {
+  const live = elapsedMs(timer, now);
+  const second = Math.floor(live / 1000);
+  const active = visible && timer.running;
+  const beat = active && previous?.active === true && second === previous.second + 1 &&
+    now >= previous.now && now - previous.now < 1500;
+  return { now, live, second, active, beat, delay: timer.running ? 1000 - live % 1000 : 1000 };
+}
+
 /** Chain level for a session count: 10 -> 1, 20 -> 2 … 0 when not a multiple. */
 export function chainLevel(sessionCount) {
   if (!Number.isFinite(sessionCount) || sessionCount <= 0) return 0;

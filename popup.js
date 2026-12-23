@@ -3,7 +3,7 @@ import {
   formatCount,
   addIntervalToHistory,
   computeStats,
-  clampMs,
+  timerFrame,
   chainLevel
 } from './src/time.js';
 import { request, surface } from './src/client.js';
@@ -17,7 +17,6 @@ import { createAwardsPanel } from './src/awards.js';
 const STREAK_WINDOW_MS = 650;
 const SESSION_HOLD_MS = 650;
 const PART_HOLD_MS = 500;
-const TICK_MS = 250;
 
 
 const $ = (id) => document.getElementById(id);
@@ -153,10 +152,11 @@ function applySnapshot(snapshot, action) {
   if (state && snapshot.state.sessionCount < state.sessionCount) clearEphemeral();
   state = snapshot.state;
   preferences = snapshot.preferences;
-  renderTimer(); renderCount(); renderTheme(); renderSettings();
+  renderCount(); renderTheme(); renderSettings();
   if (!state.timer.running) instruments.stop();
   if (!state.settings.themeEffects) instruments.clear();
   instruments.render(state.theme, state.sessionCount);
+  renderTimer();
   renderAwards(['count', 'toggle', 'resetTimer', 'resetSession'].includes(action));
   if (statsVisible()) renderStats();
   el.displayMode.value = preferences.mode;
@@ -175,16 +175,26 @@ function perform(action, extra = {}) {
 
 /* ------------------------------------------------------------- render -- */
 
-/** Only the digits change on every tick; the controls change on toggle. */
+let previousFrame = null;
+
+// Each render, including a sync from another view, targets the next actual
+// elapsed-second boundary. Never advance the timer by counting callbacks.
 function renderTimer() {
-  const timer = state.timer;
-  const live = timer.running && Number.isFinite(timer.runStartedAt)
-    ? timer.sessionElapsedMs + clampMs(Date.now() - timer.runStartedAt)
-    : timer.sessionElapsedMs;
-  const text = formatDuration(live);
+  const frame = timerFrame(state.timer, Date.now(), previousFrame, !el.viewMain.hidden && !document.hidden);
+  previousFrame = frame;
+  clearTimeout(tickTimer);
+  tickTimer = setTimeout(() => {
+    renderTimer();
+    if (statsVisible()) renderStats();
+    if (state.timer.running) renderAwards(true);
+  }, frame.delay);
+  const text = formatDuration(frame.live);
   renderInstrumentValue(el.timerValue, text);
   el.timerValue.style.setProperty('--digits', String(text.length));
   renderTimerControls();
+  if (frame.beat && state.settings.themeEffects && !instrumentMotion.matches) instruments.tick();
+  if (!frame.active || !state.settings.sound || !state.settings.tickSound) sounds.silenceTick();
+  else if (frame.beat) sounds.tick(state.theme, frame.second);
 }
 
 let renderedRunning = null;
@@ -232,7 +242,15 @@ function renderInstrumentValue(element, text) {
   if (previousText === text && previousTheme === state.theme) return;
   element.dataset.readoutValue = text;
   element.dataset.readoutTheme = state.theme;
-  if (!instrument) { element.textContent = text; return; }
+  if (!instrument) {
+    if (element === el.timerValue) {
+      const seconds = document.createElement('span');
+      seconds.className = 'time-seconds';
+      seconds.textContent = text.slice(-2);
+      element.replaceChildren(text.slice(0, -2), seconds);
+    } else element.textContent = text;
+    return;
+  }
   // Keep one complete, correctly proportioned housing fixed as the cathode changes.
   const existing = previousTheme === 'nixie' ? [...element.children] : [];
   const digits = [...text].map((character, index) => {
@@ -291,6 +309,7 @@ function renderSettings() {
   for (const input of document.querySelectorAll('[data-setting]')) {
     input.checked = Boolean(state.settings[input.dataset.setting]);
   }
+  $('set-tickSound').disabled = !state.settings.sound;
   el.screen.classList.toggle('crt', state.settings.subtleCrt);
   clockController.setEnabled(state.settings.clock);
 }
@@ -301,10 +320,8 @@ function liveHistory(now) {
     : state.history;
 }
 
-let lastAwardTick = 0;
 function renderAwards(celebrate) {
-  lastAwardTick = Date.now();
-  awardsPanel.update(liveHistory(lastAwardTick), preferences.badge, celebrate && state.settings.themeEffects);
+  awardsPanel.update(liveHistory(Date.now()), preferences.badge, celebrate && state.settings.themeEffects);
 }
 
 function renderStats() {
@@ -511,23 +528,25 @@ function statsVisible() {
   return !el.viewStats.hidden;
 }
 
-function showStats() {
+function leaveMain() {
+  previousFrame = null;
+  sounds.silenceTick();
   instruments.clear();
   clearFx(el.fxLayer);
   awardsPanel.dismiss();
   sessionHold.cancel();
-  renderStats();
   el.viewMain.hidden = true;
+}
+
+function showStats() {
+  leaveMain();
+  renderStats();
   el.viewStats.hidden = false;
   el.btnBack.focus();
 }
 
 function showAwards() {
-  instruments.clear();
-  clearFx(el.fxLayer);
-  awardsPanel.dismiss();
-  sessionHold.cancel();
-  el.viewMain.hidden = true;
+  leaveMain();
   el.viewAwards.hidden = false;
   renderAwards(false);
   el.awardsBack.focus();
@@ -538,6 +557,7 @@ function showMain() {
   el.viewAwards.hidden = true;
   el.viewStats.hidden = true;
   el.viewMain.hidden = false;
+  renderTimer();
   previous.focus();
   maybeShowNotice();
 }
@@ -580,13 +600,20 @@ function bindEvents() {
   });
   el.btnOpenDisplay.addEventListener('click', openSelectedView);
   el.noticeClose.addEventListener('click', () => { el.notice.hidden = true; });
-  document.addEventListener('visibilitychange', maybeShowNotice);
+  document.addEventListener('visibilitychange', () => {
+    previousFrame = null;
+    instruments.stop();
+    renderTimer();
+    maybeShowNotice();
+  });
   chrome.storage.onChanged.addListener(onStorageChanged);
 
   document.addEventListener('keydown', onKeyDown);
   document.addEventListener('keyup', onKeyUp);
 
   window.addEventListener('pagehide', () => {
+    clearTimeout(tickTimer);
+    sounds.silenceTick();
     instruments.clear();
     awardsPanel.dismiss();
     clockController.dispose();
@@ -668,11 +695,6 @@ async function init() {
   applySnapshot(result);
   bindEvents();
   el.screen.removeAttribute('inert');
-  tickTimer = setInterval(() => {
-    renderTimer();
-    if (statsVisible()) renderStats();
-    if (state.timer.running && Math.abs(Date.now() - lastAwardTick) >= 1000) renderAwards(true);
-  }, TICK_MS);
   maybeShowNotice();
   const error = new URLSearchParams(globalThis.location?.search || '').get('error');
   if (error) {
@@ -685,7 +707,7 @@ async function init() {
 window.addEventListener('unload', () => {
   flapRenderer.dispose();
   instrumentMotion.removeEventListener?.('change', cancelInstrumentMotion);
-  clearInterval(tickTimer);
+  clearTimeout(tickTimer);
   clearTimeout(undoStatusTimer);
   clockController.dispose();
   chrome.storage.onChanged.removeListener(onStorageChanged);
