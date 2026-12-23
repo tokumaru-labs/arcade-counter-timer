@@ -1,4 +1,4 @@
-# Chrome Web Store listing — en-US / 0.3.1
+# Chrome Web Store listing — en-US / 0.4.0
 
 Existing item: `cfonffmpidgimppooikhhhlceaoipkeb`. Category: Productivity.
 Basic controls are English; localized captions and update notes are provided.
@@ -24,6 +24,12 @@ Arcade Counter Timer brings a count-up timer and a tally counter to your toolbar
 
 SIX THEMES, ONE WORKFLOW
 Choose Space Age's ivory instruments, Arcade's neon, Editorial's black and white, Steampunk's moving split flaps, Art Deco's emerald and gold, or Nixie's glowing glass tubes. All themes share the same timer, counter and records. Materials and fonts are bundled for offline use.
+
+EVERY SECOND, EVERY COUNT
+Each theme gives START and COUNT its own motion and sound. Watch TIME tick once a second, or turn on SOUND and TICKING SOUND for a quiet tick while the timer runs in view. Ticking audio is off by default.
+
+NINE MEDALS AND YOUR PERSONAL BESTS
+Earn your first medal with 10 counts or 5 minutes. Open the medal at the top to wear a favorite and see your top three days by count or time. Existing records count toward progress. Everything stays on this device.
 
 UNDO MORE THAN ONCE
 An accidental count is easy to fix. Press UNDO repeatedly to remove retained COUNT operations in reverse order. The count and its original day's statistics are corrected together, without rewinding the timer. Undo remains available after closing a view or restarting Chrome. New counts add new steps. Timer, count and session resets clear undo history; start/stop and theme changes keep it. An older version's single saved undo can be carried forward, but older operations cannot be reconstructed from totals.

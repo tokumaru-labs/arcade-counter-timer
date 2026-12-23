@@ -4,12 +4,12 @@
 
 [Chrome ウェブストア](https://chromewebstore.google.com/detail/arcade-counter-timer/cfonffmpidgimppooikhhhlceaoipkeb) · [更新内容](CHANGELOG.md)
 
-普段は静かなカウントアップタイマー＆カウンター。節目に到達した一瞬だけ、
-アーケードゲームのような手応えを返します。
+時間と回数を一緒に記録できるカウントアップタイマー＆カウンター。
+6つのテーマで秒を刻み、積み重ねた記録で9つのメダルを集められます。
 
-<img src="store-assets/source/popup-main.png" alt="Arcade Counter Timer のポップアップ。動作中のタイマー、大きなカウント、START と COUNT ボタン" width="300">
+<img src="store-assets/source/popup-main.png" alt="Arcade Counter Timer のポップアップ。経過時間、大きなカウント、START と COUNT ボタン" width="300">
 
-バージョン 0.3.1 ／ Tokumaru Labs ／ Chrome 拡張機能（Manifest V3）
+バージョン 0.4.0 ／ Tokumaru Labs ／ Chrome 拡張機能（Manifest V3）
 
 ## 表示モードと更新後のデータ
 
@@ -70,7 +70,7 @@ Art Decoは深緑と金の幾何学、Bodoniの数字。Nixieは固定したガ�
 ストア画像はサンプル記録を入れた現行UIです。
 ポップアップ上部には現在のローカル時刻も任意で小さく表示できます。
 
-## テーマ演出と実績（開発版）
+## テーマ演出と実績
 
 STARTとCOUNTにはテーマ別の短い動きと音が付きます。カウント表示の10個の目盛りは
 セッションの進捗です。10回目で全部点灯し、11回目は1個目から再開します。
@@ -120,7 +120,7 @@ UNDOは保存されたCOUNTの履歴が残っている限り、繰り返し使�
 数字が小さく戻る演出と短い「Count undone」を表示し、加点の演出や音は鳴らしません。
 動きを減らす設定にも対応します。保存に失敗した場合は残りの取り消し履歴を保持し、再試行できます。
 
-0.3.0の保存スキーマは4です。旧スキーマ3に残る有効な取り消し
+0.4.0の保存スキーマは4です。旧スキーマ3に残る有効な取り消し
 1件だけを引き継ぎ、新版のCOUNTから多段で記録します。過去の統計から操作履歴を推定して増やしません。
 同じ日の連続COUNTはまとめて保存し、50件・100件などの上限は設けません。ブラウザの保存容量と
 JavaScriptで正確に扱える整数の範囲は適用され、保存失敗や範囲外の操作では記録を変更しません。

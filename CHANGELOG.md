@@ -6,6 +6,15 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-23
+
+### Added
+
+- Distinct START and COUNT animations and sounds for all six themes, plus a ten-light chain meter.
+- A visible beat on each elapsed second and optional ticking audio, off by default.
+- Nine wearable medals for counts, elapsed time and active days. The trophy view shows personal top three days by count or time.
+- Progress uses existing local records, reflects undo and survives session resets. No new permissions, accounts or network access.
+
 ## [0.3.1] — 2026-10-26
 
 ### Fixed

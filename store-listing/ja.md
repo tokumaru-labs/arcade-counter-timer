@@ -1,4 +1,4 @@
-# Chrome Web Store listing — ja / 0.3.1
+# Chrome Web Store listing — ja / 0.4.0
 
 Existing item: `cfonffmpidgimppooikhhhlceaoipkeb`. Category: Productivity.
 Basic controls are English; localized captions and update notes are provided.
@@ -24,6 +24,12 @@ Arcade Counter Timer は、カウントアップタイマーとカウンター�
 
 ■ 6つのテーマ、共通の記録
 アイボリーの計器が並ぶ Space Age、ネオンの Arcade、白黒の Editorial、パタパタ表示の Steampunk、深緑と金の Art Deco、ガラス管が光る Nixie。見た目を変えても、タイマー・カウント・記録は共通です。画像とフォントは同梱し、オフラインで使えます。
+
+■ 1秒ごとに動くTIME、押すたびに応えるCOUNT
+STARTとCOUNTの動きと効果音はテーマごとに変わります。歯車からSOUNDとTICKING SOUNDをオンにすると、計測中のメイン画面で小さな秒針音が鳴ります。秒針音は初期設定でオフです。
+
+■ 9つの実績メダルと自己ベスト
+まずは累計10カウント、または計測5分で最初のメダルを獲得。画面上部のメダルから、お気に入りを装着したり、回数と時間それぞれの日別TOP 3を見たりできます。これまでの記録も実績に反映されます。記録はこの端末だけに保存されます。
 
 ■ UNDOは繰り返し使えます
 押し間違えたCOUNTを、新しい順に何回でも取り消せます。保存された操作履歴が対象です。カウントと元の記録日の統計を一緒に戻し、タイマーは巻き戻しません。画面を閉じても、Chromeを再起動しても取り消し履歴を保持します。取り消した後のCOUNTは新しい操作として追加。タイマー・カウント・セッションのリセットでは取り消し履歴を消し、開始・停止やテーマ変更では保持します。旧版に残る1件の取り消しは引き継げますが、過去の合計から古い操作を復元することはありません。

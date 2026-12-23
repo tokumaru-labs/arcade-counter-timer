@@ -4,7 +4,7 @@ English | [日本語](README_JA.md)
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/arcade-counter-timer/cfonffmpidgimppooikhhhlceaoipkeb) · [What changed](CHANGELOG.md)
 
-## 0.3.0: six themes and repeatable undo
+## [0.4.0 · Theme effects, ticking and medals](#theme-effects-and-achievements)
 
 In settings choose DISPLAY MODE: Popup / Floating / Side panel, then OPEN
 SELECTED VIEW. The next toolbar click remembers the selected mode. Floating
@@ -32,9 +32,9 @@ timer UI; a service worker serializes local state changes. See PRIVACY.md.
 A count-up timer and tally counter that stays out of your way, and turns into a
 small arcade machine for a fraction of a second when you hit a milestone.
 
-<img src="store-assets/source/popup-main.png" alt="The Arcade Counter Timer popup: a running timer, a large count, and START and COUNT buttons" width="300">
+<img src="store-assets/source/popup-main.png" alt="The Arcade Counter Timer popup: elapsed time, a large count, and START and COUNT buttons" width="300">
 
-Version 0.3.1 · by Tokumaru Labs · Chrome Extension (Manifest V3)
+Version 0.4.0 · by Tokumaru Labs · Chrome Extension (Manifest V3)
 
 ## What it does
 
@@ -93,7 +93,7 @@ saved locally. Artwork, fonts and their licenses are bundled; **ARTWORK & FONT
 CREDITS** in settings opens the local attribution file. No runtime downloads.
 Store screenshots above show the current UI with sample records.
 
-## Theme effects and achievements (development build)
+## Theme effects and achievements
 
 START and COUNT have distinct animations and synthesized sounds for each faceplate.
 Ten lamps track the current chain. The tenth stays lit until the next count.
@@ -139,7 +139,7 @@ the existing global shortcuts are unchanged. Undo has a brief reverse-number
 effect and status, without achievement effects or sounds, and respects reduced
 motion. A failed save keeps all remaining undo steps available to retry.
 
-Version 0.3.0 uses storage schema 4.
+Version 0.4.0 retains storage schema 4.
 Schema 3's valid one-step receipt migrates as one undo step. Older counts are
 never reconstructed from aggregate statistics. New counts add further steps.
 Consecutive counts on the same local date share a compact run; there is no

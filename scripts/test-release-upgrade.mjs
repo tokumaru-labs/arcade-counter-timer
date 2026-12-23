@@ -1,4 +1,4 @@
-// Bounded release test: real 0.2.0 extension -> current package, isolated data.
+// Bounded release test: real 0.2.0 or 0.3.1 extension -> current package, isolated data.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, cpSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = resolve(import.meta.dirname, '..');
-const base = '42a4b3caa5835e5e5040ac388cefd742e4f135d1';
+const recent = process.argv.includes('--from-0.3.1');
+const previous = recent ? '0.3.1' : '0.2.0';
+const base = recent ? '323031d661e16c7e938f28492fe38181cf382cc3' : '42a4b3caa5835e5e5040ac388cefd742e4f135d1';
 const qa = join(root, '.render', `release-upgrade-${Date.now()}`);
 const extension = join(qa, 'extension');
 mkdirSync(extension, { recursive: true });
@@ -15,7 +17,7 @@ const files = execFileSync('git', ['ls-tree', '-r', '--name-only', base], { cwd:
   .filter(name => /^(manifest.json|popup\.(html|css|js)|themes.css|background.js|src\/|assets\/|_locales\/)/.test(name));
 for (const file of files) {
   const dest = join(extension, file); mkdirSync(dirname(dest), { recursive: true });
-  writeFileSync(dest, execFileSync('git', ['show', `${base}:${file}`], { cwd: root }));
+  writeFileSync(dest, execFileSync('git', ['show', `${base}:${file}`], { cwd: root, maxBuffer: 8 * 1024 * 1024 }));
 }
 const context = await chromium.launchPersistentContext(join(qa, 'profile'), {
   headless: true, channel: 'chromium', viewport: { width: 600, height: 520 },
@@ -27,13 +29,13 @@ context.on('page', page => page.on('pageerror', error => errors.push(error.messa
 try {
   const oldWorker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
   const id = new URL(oldWorker.url()).host;
-  assert.equal(await oldWorker.evaluate(() => chrome.runtime.getManifest().version), '0.2.0');
-  const seed = { stateVersion: 2, sessionCount: 42, theme: 'original',
+  assert.equal(await oldWorker.evaluate(() => chrome.runtime.getManifest().version), previous);
+  const seed = { stateVersion: recent ? 4 : 2, sessionCount: 42, theme: recent ? 'space-age' : 'original',
     timer: { running: false, sessionElapsedMs: 1458000, runStartedAt: null },
     history: { '2025-01-02': { count: 42, timeMs: 1458000 } },
     settings: { clock: false, sound: false, flyText: false, chainEffect: false, subtleCrt: false },
     upgradeBackupV020: { preserved: 'existing recovery snapshot' },
-    releaseNotice: { seenVersion: '0.2.0', pending: null } };
+    releaseNotice: { seenVersion: previous, pending: null } };
   await oldWorker.evaluate(data => chrome.storage.local.set(data), seed);
   for (const file of ['manifest.json', 'popup.html', 'popup.css', 'popup.js', 'themes.css', 'background.js']) cpSync(join(root, file), join(extension, file));
   for (const dir of ['src', 'assets', '_locales']) cpSync(join(root, dir), join(extension, dir), { recursive: true });
@@ -42,20 +44,23 @@ try {
   const page = await context.newPage(); await page.goto(`chrome-extension://${id}/popup.html`);
   await page.locator('#screen:not([inert])').waitFor();
   await page.locator('#release-notice:not([hidden])').waitFor();
-  assert.equal(await page.evaluate(() => chrome.runtime.getManifest().version), '0.3.1');
+  assert.equal(await page.evaluate(() => chrome.runtime.getManifest().version), '0.4.0');
   const data = await page.evaluate(() => chrome.storage.local.get(null));
   for (const key of Object.keys(seed).filter(k => k !== 'releaseNotice')) assert.deepEqual(data[key], seed[key]);
-  assert.equal(data.releaseNotice.seenVersion, '0.3.1');
+  assert.equal(data.releaseNotice.seenVersion, '0.4.0');
   const notice = await page.locator('#release-notice').innerText();
-  assert.match(notice, /Six themes.*undo|6つのテーマ.*取り消し/);
+  assert.match(notice, /ticking and medals|秒針音・実績メダル/);
+  const older = /Six themes.*undo|6つのテーマ.*取り消し/;
+  if (recent) assert.doesNotMatch(notice, older);
+  else assert.match(notice, older);
   assert.doesNotMatch(notice, /Original/);
   assert.ok(await page.locator('#release-notice').evaluate(el => {
     const pane = el.getBoundingClientRect();
     return [...el.querySelectorAll('p')].every(p => p.getBoundingClientRect().bottom <= pane.bottom - 2);
   }), 'the update description must fit inside its visible notice');
   assert.ok(await page.locator('.footer').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
-  await page.screenshot({ path: join(qa, 'update-0.2-to-0.3.png') });
-  record('actual 0.2.0 -> 0.3.1 retains every stored record and existing backup, with the new notice');
+  await page.screenshot({ path: join(qa, 'update.png') });
+  record('actual ' + previous + ' -> 0.4.0 retains every stored record and existing backup, with the new notice');
   await page.reload(); await page.locator('#screen:not([inert])').waitFor();
   assert.equal(await page.locator('#release-notice').isHidden(), true);
   await page.locator('#btn-count').click(); await page.locator('#btn-count').click();
