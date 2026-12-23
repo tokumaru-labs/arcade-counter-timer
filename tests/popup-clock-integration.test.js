@@ -82,6 +82,7 @@ class FakeElement {
   focus() {}
   blur() {}
   replaceChildren() {}
+  querySelectorAll() { return []; }
 }
 
 test('the production START/STOP path leaves the real-world clock loop active', async () => {
@@ -106,6 +107,7 @@ test('the production START/STOP path leaves the real-world clock loop active', a
     input.dataset.setting = name;
     return input;
   });
+  element('view-awards').hidden = true;
   const documentListeners = new Map();
   const windowListeners = new Map();
   const intervals = new Map();

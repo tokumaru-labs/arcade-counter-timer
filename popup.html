@@ -37,6 +37,7 @@
               >00</span>
             </time>
           </div>
+          <button id="btn-awards" class="award-button" type="button" aria-label="Achievements"></button>
           <button id="btn-settings" class="icon-btn" type="button" aria-label="Open statistics and settings">
             <svg
               viewBox="0 0 24 24"
@@ -56,11 +57,13 @@
               <circle cx="12" cy="12" r="3" />
             </svg>
           </button>
+          <span id="award-toast" role="status" hidden></span>
         </header>
 
         <!-- Click shortcut for the mouse; the labelled buttons below are the
              accessible controls, so this is plain text, not a second button. -->
         <div id="timer" class="timer">
+          <span class="dial-art" id="timer-art" aria-hidden="true"></span>
           <span class="bezel-hardware" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span id="timer-value" class="timer__value">00:00:00</span>
           <span id="timer-state" class="timer__state">STOPPED</span>
@@ -75,6 +78,7 @@
         >
           <span id="start-stop-icon" class="mainbtn__icon" aria-hidden="true">&#9654;</span>
           <span id="start-stop-label" class="mainbtn__label">START</span>
+          <span class="key-light" aria-hidden="true"></span>
         </button>
 
         <div class="subrow timer-reset-row">
@@ -89,6 +93,7 @@
         </div>
 
         <div id="count-pad" class="countpad">
+          <span class="dial-art" id="count-art" aria-hidden="true"></span>
           <span class="bezel-hardware" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
           <span id="count-value" class="countpad__value" role="img" aria-label="0">0</span>
           <span id="fx-layer" class="fx-layer" aria-hidden="true"></span>
@@ -103,6 +108,7 @@
         >
           <span class="mainbtn__icon" aria-hidden="true">+</span>
           <span class="mainbtn__label">COUNT</span>
+          <span class="key-light" aria-hidden="true"></span>
         </button>
         <button id="btn-undo-count" class="undo-count" type="button" aria-label="Undo the last count" title="Undo counts in reverse order. Resets clear undo history." disabled>
           <span class="undo-count__icon" aria-hidden="true">↶</span><span>UNDO</span>
@@ -145,6 +151,33 @@
           </button>
         </footer>
       </main>
+
+      <section id="view-awards" class="view view--awards" hidden aria-label="Achievements">
+        <header class="award-header">
+          <button id="awards-back" class="icon-btn" type="button" aria-label="Back to timer">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M15 5 8 12l7 7 1.4-1.4L10.8 12l5.6-5.6Z" />
+            </svg>
+          </button>
+          <h1>ACHIEVEMENTS</h1>
+          <strong id="earned-score"></strong>
+        </header>
+        <div class="award-content">
+          <div>
+            <div id="badge-grid"></div>
+            <p id="badge-hint"></p>
+          </div>
+          <div class="award-board">
+            <h2 id="best-title"></h2>
+            <p id="board-hint"></p>
+            <div class="rank-tabs">
+              <button type="button" id="rank-count">COUNT</button>
+              <button type="button" id="rank-time">TIME</button>
+            </div>
+            <ol id="best-days"></ol>
+          </div>
+        </div>
+      </section>
 
       <!-- ------------------------------------------------- stats/settings -- -->
       <section id="view-stats" class="view view--stats" hidden aria-label="Statistics and settings">
@@ -246,6 +279,10 @@
           <li>
             <label for="set-sound">SOUND</label>
             <input id="set-sound" type="checkbox" data-setting="sound" />
+          </li>
+          <li>
+            <label for="set-themeEffects">THEME EFFECTS</label>
+            <input id="set-themeEffects" type="checkbox" data-setting="themeEffects" />
           </li>
           <li>
             <label for="set-flyText">FLY TEXT</label>

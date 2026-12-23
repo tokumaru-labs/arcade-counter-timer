@@ -82,6 +82,7 @@ test('only a full clear returns to the default empty state', () => {
     clock: true,
     sound: true,
     flyText: true,
+    themeEffects: true,
     chainEffect: true,
     subtleCrt: true
   });

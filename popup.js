@@ -11,6 +11,8 @@ import { sounds, praiseForStreak, flyText, chainBurst, clearFx } from './src/eff
 import { shortcutFor, isPointerActivation } from './src/input.js';
 import { createClockController } from './src/clock.js';
 import { createFlapRenderer } from './src/flaps.js';
+import { createInstruments } from './src/instruments.js';
+import { createAwardsPanel } from './src/awards.js';
 
 const STREAK_WINDOW_MS = 650;
 const SESSION_HOLD_MS = 650;
@@ -24,6 +26,9 @@ const el = {
   screen: $('screen'),
   viewMain: $('view-main'),
   viewStats: $('view-stats'),
+  viewAwards: $('view-awards'),
+  btnAwards: $('btn-awards'),
+  awardsBack: $('awards-back'),
   runDot: $('run-dot'),
   timer: $('timer'),
   timerValue: $('timer-value'),
@@ -74,8 +79,17 @@ let undoPending = false;
 let undoStatusTimer = null;
 let tubeAssets = null;
 const instrumentMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const instruments = createInstruments($('timer-art'), $('count-art'));
+const awardsPanel = createAwardsPanel(document, badge => {
+  perform('preferences', { value: { badge } }).catch(() => {});
+}, chrome.i18n.getUILanguage().startsWith('ja'));
 const flapRenderer = createFlapRenderer(document, () => instrumentMotion.matches);
-const cancelInstrumentMotion = () => { if (instrumentMotion.matches) flapRenderer.cancelMotion(); };
+const cancelInstrumentMotion = () => {
+  if (instrumentMotion.matches) {
+    instruments.clear();
+    flapRenderer.cancelMotion();
+  }
+};
 instrumentMotion.addEventListener?.('change', cancelInstrumentMotion);
 const clockTestHook = globalThis.__ARCADE_CLOCK_TEST__;
 
@@ -135,11 +149,15 @@ function reportError(error) {
   el.error.hidden = false;
 }
 
-function applySnapshot(snapshot) {
+function applySnapshot(snapshot, action) {
   if (state && snapshot.state.sessionCount < state.sessionCount) clearEphemeral();
   state = snapshot.state;
   preferences = snapshot.preferences;
   renderTimer(); renderCount(); renderTheme(); renderSettings();
+  if (!state.timer.running) instruments.stop();
+  if (!state.settings.themeEffects) instruments.clear();
+  instruments.render(state.theme, state.sessionCount);
+  renderAwards(['count', 'toggle', 'resetTimer', 'resetSession'].includes(action));
   if (statsVisible()) renderStats();
   el.displayMode.value = preferences.mode;
 }
@@ -147,7 +165,7 @@ function applySnapshot(snapshot) {
 function perform(action, extra = {}) {
   const result = operations.then(async () => {
     const snapshot = await request(action, extra);
-    applySnapshot(snapshot);
+    applySnapshot(snapshot, action);
     el.error.hidden = true;
     return snapshot;
   });
@@ -277,11 +295,21 @@ function renderSettings() {
   clockController.setEnabled(state.settings.clock);
 }
 
-function renderStats() {
-  const history = state.timer.running
-    ? addIntervalToHistory(state.history, Math.min(state.timer.runStartedAt, Date.now()), Date.now())
+function liveHistory(now) {
+  return state.timer.running
+    ? addIntervalToHistory(state.history, Math.min(state.timer.runStartedAt, now), now)
     : state.history;
-  const stats = computeStats(history, new Date());
+}
+
+let lastAwardTick = 0;
+function renderAwards(celebrate) {
+  lastAwardTick = Date.now();
+  awardsPanel.update(liveHistory(lastAwardTick), preferences.badge, celebrate && state.settings.themeEffects);
+}
+
+function renderStats() {
+  const now = Date.now();
+  const stats = computeStats(liveHistory(now), new Date(now));
   for (const key of ['today', 'week', 'month', 'year']) {
     $(`stat-${key}-time`).textContent = formatDuration(stats[key].timeMs);
     $(`stat-${key}-count`).textContent = formatCount(stats[key].count);
@@ -297,7 +325,8 @@ function announce(message) {
 async function toggleTimer() {
   try {
     await perform('toggle');
-    if (state.settings.sound) sounds.toggle(state.timer.running);
+    if (state.timer.running && state.settings.themeEffects && !instrumentMotion.matches) instruments.launch();
+    if (state.settings.sound) sounds.toggle(state.timer.running, state.theme);
     announce(state.timer.running ? 'Timer started' : 'Timer stopped');
   } catch { /* perform reports storage failures without pretending to save. */ }
 }
@@ -318,7 +347,8 @@ async function addCount() {
   void el.countValue.offsetWidth; // restart the animation
   el.countValue.classList.add('is-bump');
 
-  if (state.settings.sound) sounds.count(streak);
+  if (state.settings.themeEffects && !instrumentMotion.matches) instruments.hit();
+  if (state.settings.sound) sounds.count(streak, state.theme);
 
   const level = chainLevel(state.sessionCount);
   if (level > 0) {
@@ -364,6 +394,7 @@ async function undoCount() {
 
 /** Clear the ephemeral, popup-only streak / chain state. */
 function clearEphemeral() {
+  instruments.undo();
   streak = 0;
   lastCountAt = 0;
   el.countValue.classList.remove('is-chain', 'is-bump', 'is-undo');
@@ -481,16 +512,33 @@ function statsVisible() {
 }
 
 function showStats() {
+  instruments.clear();
+  clearFx(el.fxLayer);
+  awardsPanel.dismiss();
+  sessionHold.cancel();
   renderStats();
   el.viewMain.hidden = true;
   el.viewStats.hidden = false;
   el.btnBack.focus();
 }
 
+function showAwards() {
+  instruments.clear();
+  clearFx(el.fxLayer);
+  awardsPanel.dismiss();
+  sessionHold.cancel();
+  el.viewMain.hidden = true;
+  el.viewAwards.hidden = false;
+  renderAwards(false);
+  el.awardsBack.focus();
+}
+
 function showMain() {
+  const previous = el.viewAwards.hidden ? el.btnSettings : el.btnAwards;
+  el.viewAwards.hidden = true;
   el.viewStats.hidden = true;
   el.viewMain.hidden = false;
-  el.btnSettings.focus();
+  previous.focus();
   maybeShowNotice();
 }
 
@@ -505,6 +553,8 @@ function bindEvents() {
   el.timer.addEventListener('click', toggleTimer);
   el.countPad.addEventListener('click', addCount);
   el.btnSettings.addEventListener('click', showStats);
+  el.btnAwards.addEventListener('click', showAwards);
+  el.awardsBack.addEventListener('click', showMain);
   el.btnBack.addEventListener('click', showMain);
 
   bindHoldAction(el.btnResetTimer, PART_HOLD_MS, doResetTimer);
@@ -537,6 +587,8 @@ function bindEvents() {
   document.addEventListener('keyup', onKeyUp);
 
   window.addEventListener('pagehide', () => {
+    instruments.clear();
+    awardsPanel.dismiss();
     clockController.dispose();
     flapRenderer.dispose();
     instrumentMotion.removeEventListener?.('change', cancelInstrumentMotion);
@@ -549,7 +601,7 @@ function onKeyDown(e) {
     code: e.code,
     repeat: e.repeat,
     tagName: e.target instanceof HTMLElement ? e.target.tagName : '',
-    statsVisible: statsVisible()
+    statsVisible: el.viewMain.hidden
   });
   if (action === null) return;
 
@@ -565,7 +617,7 @@ function onKeyUp(e) {
 }
 
 async function maybeShowNotice() {
-  if (noticeChecked || !state || statsVisible() || document.visibilityState === 'hidden') return;
+  if (noticeChecked || !state || el.viewMain.hidden || document.visibilityState === 'hidden') return;
   noticeChecked = true;
   try {
     const notice = await request('claimNotice');
@@ -616,7 +668,11 @@ async function init() {
   applySnapshot(result);
   bindEvents();
   el.screen.removeAttribute('inert');
-  tickTimer = setInterval(() => { renderTimer(); if (statsVisible()) renderStats(); }, TICK_MS);
+  tickTimer = setInterval(() => {
+    renderTimer();
+    if (statsVisible()) renderStats();
+    if (state.timer.running && Math.abs(Date.now() - lastAwardTick) >= 1000) renderAwards(true);
+  }, TICK_MS);
   maybeShowNotice();
   const error = new URLSearchParams(globalThis.location?.search || '').get('error');
   if (error) {

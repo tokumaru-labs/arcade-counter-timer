@@ -35,21 +35,32 @@ function blip(ac, { freq, start, duration, peak, type = 'square', sweepTo = null
   osc.stop(start + duration + 0.02);
 }
 
+// [waveform, starting notes, tap pitch, end pitch, decay]. Short envelopes
+// keep a rapid series of counts distinct from the longer CHAIN arpeggio.
+const voices = {
+  'space-age': ['sine', [392, 784, 1175], 880, 1320, .086],
+  arcade: ['square', [523, 659, 1047], 620, 420, .055],
+  editorial: ['triangle', [247, 196], 340, 85, .043],
+  steampunk: ['triangle', [131, 196, 262], 205, 62, .089],
+  'art-deco': ['sine', [523, 784, 988], 1047, 1047, .19],
+  nixie: ['sawtooth', [165, 330, 660], 450, 240, .057]
+};
+
 export const sounds = {
   /** Short, dry click. Pitch creeps up slightly with the streak. */
-  count(streak = 1) {
+  count(streak = 1, theme = 'arcade') {
     const ac = audio();
     if (!ac) return;
     const now = ac.currentTime;
-    const step = Math.min(streak - 1, 8);
+    const step = 1 + Math.min(streak - 1, 8) * .05;
+    const [type, , freq, end, duration] = voices[theme];
     blip(ac, {
-      freq: 620 + step * 34,
-      start: now,
-      duration: 0.055,
-      peak: 0.12,
-      type: 'square',
-      sweepTo: 420 + step * 30
+      freq: freq * step, start: now, duration, type,
+      peak: type === 'sawtooth' ? .055 : .105, sweepTo: end * step
     });
+    if (theme === 'steampunk' || theme === 'editorial') {
+      blip(ac, { freq: 1440, start: now + .018, duration: .034, peak: .04, type: 'triangle', sweepTo: 430 });
+    }
   },
 
   /** Rising arpeggio; 50 / 100 chains get an extra top note. */
@@ -95,19 +106,20 @@ export const sounds = {
     });
   },
 
-  /** Soft tick when the timer toggles. */
-  toggle(on) {
+  toggle(on, theme = 'arcade') {
     const ac = audio();
     if (!ac) return;
     const now = ac.currentTime;
-    blip(ac, {
-      freq: on ? 520 : 380,
-      start: now,
-      duration: 0.07,
-      peak: 0.07,
-      type: 'triangle',
-      sweepTo: on ? 700 : 260
-    });
+    const [type, notes] = voices[theme];
+    if (!on) {
+      blip(ac, { freq: 380, start: now, duration: .07, peak: .07, type: 'triangle', sweepTo: 260 });
+      return;
+    }
+    notes.forEach((freq, i) => blip(ac, {
+      freq, start: now + i * .058, duration: theme === 'editorial' ? .045 : .14,
+      peak: type === 'sawtooth' ? .04 : .075, type,
+      sweepTo: theme === 'space-age' ? freq * 1.5 : null
+    }));
   }
 };
 

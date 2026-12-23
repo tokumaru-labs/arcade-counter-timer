@@ -37,6 +37,8 @@ $runtimeFiles = @(
     'src/time.js',
     'src/storage.js',
     'src/effects.js',
+    'src/awards.js',
+    'src/instruments.js',
     'src/input.js',
     'src/flaps.js',
     '_locales/en/messages.json',

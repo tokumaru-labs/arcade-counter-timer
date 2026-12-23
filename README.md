@@ -93,6 +93,21 @@ saved locally. Artwork, fonts and their licenses are bundled; **ARTWORK & FONT
 CREDITS** in settings opens the local attribution file. No runtime downloads.
 Store screenshots above show the current UI with sample records.
 
+## Theme effects and achievements (development build)
+
+START and COUNT have distinct animations and synthesized sounds for each faceplate.
+Ten lamps track the current chain. The tenth stays lit until the next count.
+THEME EFFECTS controls the new animations and medal notices. SOUND controls audio.
+Reduced motion keeps the meter and medal progress visible without the new animations.
+
+Open the trophy in the header to wear an earned medal or compare your top three
+days by COUNT or TIME on this device. More recent days win ties. Earn medals at
+10 / 100 / 1,000 counts, 5 / 60 / 600 minutes, and 3 / 7 / 30 active days.
+A day qualifies with one count or a minute of timing. Days need not be consecutive.
+Progress uses existing daily history plus live time. Undoing a count can relock
+a medal. Session resets retain progress. CLEAR ALL DATA clears records and the
+selected medal. There is no public leaderboard or account.
+
 ## Main controls
 
 | Control | Action |
@@ -142,7 +157,7 @@ without replaying missed motion. Reduced-motion preferences suppress the effects
 | `Enter` | Start / stop the timer |
 | `Space` | +1 count |
 | `R` (hold 650 ms) | Session reset |
-| `Esc` | Back from statistics to the timer |
+| `Esc` | Back from achievements or statistics to the timer |
 
 Auto-repeat is ignored, so holding a key never runs away with the count. When a
 button has keyboard focus its own `Space` / `Enter` activation takes over, so one

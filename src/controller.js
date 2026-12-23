@@ -6,6 +6,7 @@ export const STATE_KEYS = ['stateVersion', 'timer', 'sessionCount', 'countUndo',
 export const DISPLAY_MODES = ['popup', 'floating', 'sidepanel'];
 export function displayPreferences(value = {}) {
   return {
+    ...(typeof value?.badge === 'string' && /^(count|minutes|days)-[1-3]$/.test(value.badge) ? { badge: value.badge } : {}),
     mode: DISPLAY_MODES.includes(value?.mode) ? value.mode : 'popup',
     x: Number.isFinite(value?.x) ? Math.max(0, value.x) : 24,
     y: Number.isFinite(value?.y) ? Math.max(0, value.y) : 96,
