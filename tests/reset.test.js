@@ -81,7 +81,9 @@ test('only a full clear returns to the default empty state', () => {
   assert.deepEqual(fresh.settings, {
     clock: true,
     sound: true,
+    tickSound: false,
     flyText: true,
+    themeEffects: true,
     chainEffect: true,
     subtleCrt: true
   });

@@ -9,12 +9,13 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = resolve(import.meta.dirname, '..');
+const locale = process.argv.includes('--ja') ? 'ja' : 'en';
 const out = join(root, 'store-assets', 'source');
 const qa = join(root, '.render', `store-capture-${Date.now()}`);
 mkdirSync(out, { recursive: true }); mkdirSync(qa, { recursive: true });
 const context = await chromium.launchPersistentContext(join(qa, 'profile'), {
-  headless: true, channel: 'chromium', locale: 'en-US',
-  args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`]
+  headless: true, channel: 'chromium', locale: locale === 'ja' ? 'ja-JP' : 'en-US',
+  args: ['--lang=' + (locale === 'ja' ? 'ja' : 'en-US'), `--disable-extensions-except=${root}`, `--load-extension=${root}`]
 });
 const images = [], errors = [], external = [];
 context.on('request', req => { if (/^https?:/.test(req.url())) external.push(req.url()); });
@@ -31,7 +32,7 @@ try {
     await worker.evaluate(async theme => {
       const today = new Date(), key = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       const history = {};
-      for (let i=0;i<20;i++) { const d = new Date(today.getFullYear(),today.getMonth(),today.getDate()-i); history[key(d)]={count:20+i,timeMs:(25+i)*60000}; }
+      for (let i=0;i<6;i++) { const d = new Date(today.getFullYear(),today.getMonth(),today.getDate()-i); history[key(d)]={count:20+i,timeMs:(25+i)*60000}; }
       await chrome.storage.local.set({stateVersion:4,theme,sessionCount:40,countUndo:null,history,
         timer:{running:false,sessionElapsedMs:1458000,runStartedAt:null},
         settings:{clock:false,sound:false,flyText:false,chainEffect:false,subtleCrt:false}});
@@ -48,6 +49,14 @@ try {
       await page.locator('#btn-undo-count').click(); await page.waitForFunction(()=>document.querySelector('#count-value').getAttribute('aria-label')==='41');
       await page.locator('#btn-undo-count').click(); await page.waitForFunction(()=>document.querySelector('#count-value').getAttribute('aria-label')==='40');
       await capture('popup-undo.png');
+    }
+    if (theme === 'space-age') {
+      await page.locator('#btn-awards').click();
+      await page.locator('.badge-card').nth(1).click();
+      await page.locator('.badge-card:nth-child(2)[aria-pressed=true]').waitFor();
+      await capture('popup-medals-' + locale + '.png');
+      await page.keyboard.press('Escape');
+      await page.locator('#view-main').waitFor();
     }
     await page.locator('#btn-settings').click(); await capture(`${stem}-stats.png`);
   }

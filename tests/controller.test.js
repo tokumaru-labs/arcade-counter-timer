@@ -26,7 +26,7 @@ test('updating preserves every old data key exactly and saves a separate recover
   const actual = f.data();
   for (const key of Object.keys(old)) assert.deepEqual(actual[key], old[key], key);
   assert.deepEqual(actual.upgradeBackupV020, old);
-  assert.equal(actual.releaseNotice.pending.version, '0.3.1');
+  assert.equal(actual.releaseNotice.pending.version, '0.4.0');
   await f.store.dispatch({ action: 'installed', reason: 'update', previousVersion: '0.1.3' });
   assert.deepEqual(f.data().upgradeBackupV020, old);
 });
@@ -81,7 +81,8 @@ test('update notification is claimed once across clients, reloads, resets and re
 });
 
 test('fresh installation, cosmetic update, same-version reload and downgrade never announce an update', async () => {
-  for (const details of [{ reason: 'install' }, { reason: 'update', previousVersion: '0.3.0' }, { reason: 'update', previousVersion: '0.3.1' }, { reason: 'update', previousVersion: '0.4.0' }]) {
+  assert.equal(updateNotice('0.3.0', '0.3.1'), null);
+  for (const details of [{ reason: 'install' }, { reason: 'update', previousVersion: '0.4.0' }, { reason: 'update', previousVersion: '0.4.1' }]) {
     const f = fixture();
     await f.store.dispatch({ action: 'installed', ...details });
     assert.equal(await f.store.dispatch({ action: 'claimNotice' }), null);
@@ -89,8 +90,14 @@ test('fresh installation, cosmetic update, same-version reload and downgrade nev
 });
 
 test('skipped releases mention only features added after the installed version', () => {
-  assert.equal(updateNotice('0.2.0').notes.length, 1);
-  assert.deepEqual(updateNotice('0.1.2').notes.map((note) => note.version), ['0.1.3', '0.2.0', '0.3.0']);
+  for (const version of ['0.3.0', '0.3.1']) {
+    const { notes } = updateNotice(version);
+    assert.deepEqual(notes.map(note => note.version), ['0.4.0']);
+    assert.match(notes[0].en, /ticking and medals/);
+    assert.match(notes[0].ja, /秒針音・実績メダル/);
+  }
+  assert.equal(updateNotice('0.2.0').notes.length, 2);
+  assert.deepEqual(updateNotice('0.1.2').notes.map((note) => note.version), ['0.1.3', '0.2.0', '0.3.0', '0.4.0']);
 });
 
 test('0.2.0 update announces six themes and undo once without replacing the existing recovery snapshot', async () => {
@@ -100,8 +107,8 @@ test('0.2.0 update announces six themes and undo once without replacing the exis
   for (const key of Object.keys(old)) assert.deepEqual(f.data()[key], old[key]);
   assert.deepEqual(f.data().upgradeBackupV020, backup);
   const notice = await f.store.dispatch({ action: 'claimNotice' });
-  assert.equal(notice.version, '0.3.1');
-  assert.equal(notice.notes.length, 1);
+  assert.equal(notice.version, '0.4.0');
+  assert.equal(notice.notes.length, 2);
   assert.match(notice.notes[0].en, /Six themes.*undo/);
   assert.match(notice.notes[0].ja, /6つのテーマ.*取り消し/);
   await f.store.dispatch({ action: 'installed', reason: 'update', previousVersion: '0.2.0' });

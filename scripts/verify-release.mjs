@@ -22,7 +22,7 @@ const EXPECTED = {
   name: '__MSG_extensionName__',
   description: '__MSG_extensionDescription__',
   defaultLocale: 'en',
-  version: '0.3.1',
+  version: '0.4.0',
   descriptionLimit: 132,
   permissions: ['storage', 'activeTab', 'scripting', 'sidePanel']
 };
@@ -50,6 +50,8 @@ const RUNTIME_FILES = [
   'src/time.js',
   'src/storage.js',
   'src/effects.js',
+  'src/awards.js',
+  'src/instruments.js',
   'src/input.js',
   'src/flaps.js',
   '_locales/en/messages.json',
@@ -299,7 +301,7 @@ section('Source tree');
 const srcFiles = readdirSync(join(ROOT, 'src')).sort();
 check(
   'src/ contains only the expected runtime modules',
-  srcFiles.join(',') === 'client.js,clock.js,controller.js,effects.js,flaps.js,input.js,overlay.js,release.js,storage.js,time.js',
+  srcFiles.join(',') === 'awards.js,client.js,clock.js,controller.js,effects.js,flaps.js,input.js,instruments.js,overlay.js,release.js,storage.js,time.js',
   srcFiles.join(', ')
 );
 

@@ -26,7 +26,9 @@ export function defaultState() {
     settings: {
       clock: true,
       sound: true,
+      tickSound: false,
       flyText: true,
+      themeEffects: true,
       chainEffect: true,
       subtleCrt: true
     }
@@ -45,7 +47,7 @@ function bool(value, fallback) {
   return typeof value === 'boolean' ? value : fallback;
 }
 
-function validDay(day) {
+export function validDay(day) {
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
   const date = new Date(`${day}T12:00:00Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
@@ -113,7 +115,10 @@ export function mergeState(stored) {
     settings: {
       clock: bool(settings.clock, base.settings.clock),
       sound: bool(settings.sound, base.settings.sound),
+      tickSound: bool(settings.tickSound, base.settings.tickSound),
       flyText: bool(settings.flyText, base.settings.flyText),
+      // Keep the old quiet mode quiet during the upgrade.
+      themeEffects: bool(settings.themeEffects, settings.flyText !== false || settings.chainEffect !== false),
       chainEffect: bool(settings.chainEffect, base.settings.chainEffect),
       subtleCrt: bool(settings.subtleCrt, base.settings.subtleCrt)
     }

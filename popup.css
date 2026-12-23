@@ -1562,6 +1562,10 @@ body[data-surface="sidepanel"], body[data-surface="floating"] { width: 100vw; he
 .release-notice__heading { display: flex; align-items: center; gap: 8px; font-size: 9px; letter-spacing: 1px; }
 .release-notice__heading span:first-child::before { content: '▸ '; }
 .release-notice__heading button { margin-left: auto; min-width: 24px; min-height: 24px; padding: 0; font: 17px var(--font); color: inherit; border: 0; background: transparent; cursor: pointer; }
+.screen:is([data-theme="arcade"],[data-theme="editorial"]) .release-notice:not([hidden]) ~ .footer {
+  margin-top: 6px;
+  padding-top: 5px;
+}
 .release-notice p { margin: 3px 0 0; overflow-wrap: anywhere; }
 .screen[data-theme="arcade"] .release-notice { --news: #67f4ff; border-color: #cd59ce; background-color: #0b0726; text-shadow: 0 0 4px #67f4ff40; }
 .screen[data-theme="editorial"] .release-notice { --news: #664624; color: var(--news); border-color: #bba17e; background-color: #eee6d9; background-image: none; text-shadow: none; }

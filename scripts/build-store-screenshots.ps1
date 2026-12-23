@@ -6,10 +6,10 @@ $root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root 'store-assets/source'
 $out = Join-Path $root 'store-assets'
 $slides = @(
- @{Key='main'; En='Six themes. Your kind of focus.'; Ja='6つのテーマで、自分らしい集中。'; EnSub='A count-up timer, a counter, and room to undo.'; JaSub='時間を計る。数を重ねる。押し間違いは戻せる。'; Shots=@(,@('popup-main.png',65,220,600,520)); Side=$true},
+ @{Key='main'; En='Six themes. Your kind of focus.'; Ja='6つのテーマで、自分らしい集中。'; EnSub='Count time and tasks together. See each second tick.'; JaSub='1秒ずつ刻むタイマーと、1問ずつ重ねるカウンター。'; Shots=@(,@('popup-main.png',65,220,600,520)); Side=$true},
  @{Key='machinery'; En='Mechanics with character'; Ja='機械の手応えを、画面の中に。'; EnSub='STEAMPUNK / split flaps     NIXIE / photographed cathodes'; JaSub='STEAMPUNKのパタパタ表示、NIXIEのガラスと光。'; Shots=@(@('popup-steampunk-main.png',55,225,555,481),@('popup-nixie-main.png',670,225,555,481))},
  @{Key='style'; En='Two ways to be elegant'; Ja='エレガンスにも、ふたつの表情。'; EnSub='ART DECO / emerald and gold     EDITORIAL / black and white'; JaSub='ART DECOの深緑と金。EDITORIALの白と黒。'; Shots=@(@('popup-art-deco-main.png',55,225,600,520),@('popup-editorial-main.png',830,200,360,540))},
- @{Key='arcade'; En='Keep a little momentum'; Ja='作業に、小さな勢いを。'; EnSub='ARCADE / neon feedback     Local totals / today, week, month, year'; JaSub='ARCADEのネオン演出。日・週・月・年の記録は端末内へ。'; Shots=@(@('popup-arcade-main.png',165,205,360,540),@('popup-arcade-stats.png',755,205,360,540))},
+ @{Key='arcade'; En='Nine medals to earn and wear'; Ja='集めて、飾れる。9つの実績メダル。'; EnSub='See your best three days by count or time. Only on this device.'; JaSub='回数と時間、それぞれの自己ベストを日別TOP 3で表示。記録は端末内に。'; Shots=@(@('popup-arcade-main.png',110,205,360,540),@('popup-medals-LOCALE.png',605,215,600,520))}
  @{Key='undo'; En='UNDO. Again. And again.'; Ja='UNDOは、何度でも。'; EnSub='42 → 41 → 40. Repeat while history remains. Resets clear undo history.'; JaSub='42 → 41 → 40。履歴がある限り戻せます。リセットで取り消し履歴は消去。'; Shots=@(@('popup-main.png',55,225,555,481),@('popup-undo.png',670,225,555,481))}
 )
 foreach($locale in @('en','ja')) {
@@ -28,11 +28,11 @@ foreach($locale in @('en','ja')) {
   $accent = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(250,176,99))
   $title = if($locale -eq 'ja'){$slide.Ja}else{$slide.En}
   $sub = if($locale -eq 'ja'){$slide.JaSub}else{$slide.EnSub}
-  $g.DrawString('TOKUMARU LABS  /  ARCADE COUNTER TIMER 0.3.1',$tag,$accent,55,28)
+  $g.DrawString('TOKUMARU LABS  /  ARCADE COUNTER TIMER 0.4.0',$tag,$accent,55,28)
   $g.DrawString($title,$heading,$light,[System.Drawing.RectangleF]::new(52,60,1180,72))
   $g.DrawString($sub,$body,$dim,[System.Drawing.RectangleF]::new(55,143,1170,60))
   foreach($shot in $slide.Shots) {
-   $path=Join-Path $src $shot[0]
+   $path=Join-Path $src ($shot[0].Replace('LOCALE',$locale))
    $img=[System.Drawing.Image]::FromFile($path)
    try {
     if(-not (($img.Width -eq 600 -and $img.Height -eq 520) -or ($img.Width -eq 360 -and $img.Height -eq 540))) {throw "Invalid capture size: $path"}
@@ -41,7 +41,7 @@ foreach($locale in @('en','ja')) {
    } finally {$img.Dispose()}
   }
   if($slide.Side) {
-   $lines = if($locale -eq 'ja'){@('SPACE AGE','ARCADE / EDITORIAL','STEAMPUNK / ART DECO / NIXIE','','ポップアップ・自由配置・サイドパネル','繰り返せるCOUNTの取り消し','記録はローカル。アカウント不要。')}else{@('SPACE AGE','ARCADE / EDITORIAL','STEAMPUNK / ART DECO / NIXIE','','Popup, floating view or side panel','Repeatable COUNT undo','Local records. No account.')}
+   $lines = if($locale -eq 'ja'){@('SPACE AGE','ARCADE / EDITORIAL','STEAMPUNK / ART DECO / NIXIE','','ポップアップ・自由配置・サイドパネル','選べる秒針音と9つのメダル','記録はローカル。アカウント不要。')}else{@('SPACE AGE','ARCADE / EDITORIAL','STEAMPUNK / ART DECO / NIXIE','','Popup, floating view or side panel','Optional ticking and nine medals','Local records. No account.')}
    $y=305
    foreach($line in $lines){$g.DrawString($line,$body,$light,[System.Drawing.RectangleF]::new(715,$y,510,50));$y+=47}
   }

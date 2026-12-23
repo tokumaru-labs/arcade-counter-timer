@@ -14,8 +14,38 @@ import {
   pruneHistory,
   clampMs,
   elapsedMs,
+  timerFrame,
   chainLevel
 } from '../src/time.js';
+
+test('TIME follows elapsed seconds through pause, partial resume, rollover and unrelated renders', () => {
+  const timer = { running: true, sessionElapsedMs: 59850, runStartedAt: 4500 };
+  const start = timerFrame(timer, 4500, null, true);
+  assert.equal(start.beat, false);
+  assert.equal(start.delay, 150);
+  const rollover = timerFrame(timer, 4650, start, true);
+  assert.equal(rollover.beat, true);
+  assert.equal(rollover.second, 60);
+  const redraw = timerFrame(timer, 4690, rollover, true);
+  assert.equal(redraw.beat, false);
+  assert.equal(redraw.delay, 960);
+  const stopped = timerFrame({ running: false, sessionElapsedMs: 61000 }, 5650, redraw, true);
+  assert.equal(stopped.beat, false);
+  assert.equal(timerFrame(timer, 6650, stopped, true).beat, false);
+});
+
+test('TIME does not tick through hidden views, missed seconds, or time jumps', () => {
+  const timer = { running: true, sessionElapsedMs: 0, runStartedAt: 0 };
+  const start = timerFrame(timer, 0, null, true);
+  const hidden = timerFrame(timer, 1000, start, false);
+  assert.equal(hidden.beat, false);
+  assert.equal(timerFrame(timer, 2000, hidden, true).beat, false);
+  assert.equal(timerFrame(timer, 1980, start, true).beat, false);
+  const late = timerFrame(timer, 8000, start, true);
+  assert.equal(late.beat, false);
+  assert.equal(timerFrame(timer, 7000, late, true).beat, false);
+  assert.equal(timerFrame(timer, 9000, late, true).beat, true);
+});
 
 const HOUR = 3600_000;
 const MINUTE = 60_000;
